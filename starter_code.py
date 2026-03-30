@@ -12,7 +12,6 @@ import tracemalloc
 # ============================================================================
 # PART 1: SORTING IMPLEMENTATIONS
 # ============================================================================
-
 def bubble_sort(arr):
     """
     Sort array using bubble sort algorithm.
@@ -33,8 +32,19 @@ def bubble_sort(arr):
     # Hint: Use nested loops - outer loop for passes, inner loop for comparisons
     # Hint: Compare adjacent elements and swap if left > right
     
-    pass  # Delete this and write your code
-
+    # pass  # Delete this and write your code
+    
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        swapped = False
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+    return arr
 
 def selection_sort(arr):
     """
@@ -55,8 +65,18 @@ def selection_sort(arr):
     # TODO: Implement selection sort
     # Hint: Find minimum element in unsorted portion, swap it with first unsorted element
     
-    pass  # Delete this and write your code
+    # pass  # Delete this and write your code
 
+def selection_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        min_idx = i
+        for j in range(i + 1, n):
+            if arr[j] < arr[min_idx]:
+                min_idx = j
+        if min_idx != i:
+            arr[i], arr[min_idx] = arr[min_idx], arr[i]
+    return arr
 
 def insertion_sort(arr):
     """
@@ -77,8 +97,17 @@ def insertion_sort(arr):
     # TODO: Implement insertion sort
     # Hint: Start from second element, insert it into correct position in sorted portion
     
-    pass  # Delete this and write your code
-
+    # pass  # Delete this and write your code
+    
+def insertion_sort(arr):
+    for i in range(1, len(arr)):
+        key = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j] > key:
+            arr[j + 1] = arr[j]
+            j -= 1
+        arr[j + 1] = key
+    return arr
 
 def merge_sort(arr):
     """
@@ -101,7 +130,30 @@ def merge_sort(arr):
     # Hint: Recursive case - split array in half, sort each half, merge sorted halves
     # Hint: You'll need a helper function to merge two sorted arrays
     
-    pass  # Delete this and write your code
+    # pass  # Delete this and write your code
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+
+def merge(left, right):
+    merged = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            merged.append(left[i])
+            i += 1
+        else:
+            merged.append(right[j])
+            j += 1
+    merged.extend(left[i:])
+    merged.extend(right[j:])
+    return merged
 
 
 # ============================================================================
@@ -145,6 +197,83 @@ def demonstrate_stability():
     return results
 
 
+def demonstrate_stability():
+    products = [
+        {"name": "Widget A", "price": 1999, "original_position": 0},
+        {"name": "Gadget B", "price": 999, "original_position": 1},
+        {"name": "Widget C", "price": 1999, "original_position": 2},
+        {"name": "Tool D", "price": 999, "original_position": 3},
+        {"name": "Widget E", "price": 1999, "original_position": 4},
+    ]
+
+    def is_stable(sorted_products):
+        for i in range(1, len(sorted_products)):
+            if sorted_products[i]["price"] == sorted_products[i-1]["price"]:
+                if sorted_products[i]["original_position"] < sorted_products[i-1]["original_position"]:
+                    return False
+        return True
+
+    results = {}
+
+    # Bubble Sort
+    sorted_products = products.copy()
+    for i in range(len(sorted_products)):
+        for j in range(len(sorted_products) - i - 1):
+            if sorted_products[j]["price"] > sorted_products[j + 1]["price"]:
+                sorted_products[j], sorted_products[j + 1] = sorted_products[j + 1], sorted_products[j]
+    results["bubble_sort"] = "Stable" if is_stable(sorted_products) else "Unstable"
+
+    # Selection Sort
+    sorted_products = products.copy()
+    for i in range(len(sorted_products)):
+        min_idx = i
+        for j in range(i + 1, len(sorted_products)):
+            if sorted_products[j]["price"] < sorted_products[min_idx]["price"]:
+                min_idx = j
+        if min_idx != i:
+            sorted_products[i], sorted_products[min_idx] = sorted_products[min_idx], sorted_products[i]
+    results["selection_sort"] = "Stable" if is_stable(sorted_products) else "Unstable"
+
+    # Insertion Sort
+    sorted_products = products.copy()
+    for i in range(1, len(sorted_products)):
+        key = sorted_products[i]
+        j = i - 1
+        while j >= 0 and sorted_products[j]["price"] > key["price"]:
+            sorted_products[j + 1] = sorted_products[j]
+            j -= 1
+        sorted_products[j + 1] = key
+    results["insertion_sort"] = "Stable" if is_stable(sorted_products) else "Unstable"
+
+    # Merge Sort
+    def merge_products(left, right):
+        merged = []
+        i = j = 0
+        while i < len(left) and j < len(right):
+            if left[i]["price"] <= right[j]["price"]:
+                merged.append(left[i])
+                i += 1
+            else:
+                merged.append(right[j])
+                j += 1
+        merged.extend(left[i:])
+        merged.extend(right[j:])
+        return merged
+
+    def merge_sort_products(arr):
+        if len(arr) <= 1:
+            return arr
+        mid = len(arr) // 2
+        left = merge_sort_products(arr[:mid])
+        right = merge_sort_products(arr[mid:])
+        return merge_products(left, right)
+
+    sorted_products = merge_sort_products(products.copy())
+    results["merge_sort"] = "Stable" if is_stable(sorted_products) else "Unstable"
+
+    return results
+
+
 # ============================================================================
 # PART 3: PERFORMANCE BENCHMARKING
 # ============================================================================
@@ -163,9 +292,9 @@ def load_test_cases():
 
 def test_sorting_correctness():
     """Test that sorting functions work correctly on small test cases."""
-    print("="*70)
-    print("TESTING SORTING CORRECTNESS")
-    print("="*70 + "\n")
+    print("= - starter_code.py:295"*70)
+    print("TESTING SORTING CORRECTNESS - starter_code.py:296")
+    print("= - starter_code.py:297"*70 + "\n")
     
     test_cases = load_test_cases()
     
@@ -178,9 +307,9 @@ def test_sorting_correctness():
     }
     
     for test_name in test_names:
-        print(f"Test: {test_name}")
-        print(f"  Input:    {test_cases[test_name]}")
-        print(f"  Expected: {test_cases['expected_sorted'][test_name]}")
+        print(f"Test: {test_name} - starter_code.py:310")
+        print(f"Input:    {test_cases[test_name]} - starter_code.py:311")
+        print(f"Expected: {test_cases['expected_sorted'][test_name]} - starter_code.py:312")
         print()
         
         for algo_name, algo_func in algorithms.items():
@@ -188,9 +317,9 @@ def test_sorting_correctness():
                 result = algo_func(test_cases[test_name].copy())
                 expected = test_cases['expected_sorted'][test_name]
                 status = "✓ PASS" if result == expected else "✗ FAIL"
-                print(f"    {algo_name:20s}: {result} {status}")
+                print(f"{algo_name:20s}: {result} {status} - starter_code.py:320")
             except Exception as e:
-                print(f"    {algo_name:20s}: ERROR - {str(e)}")
+                print(f"{algo_name:20s}: ERROR  {str(e)} - starter_code.py:322")
         
         print()
 
@@ -229,9 +358,9 @@ def benchmark_algorithm(sort_func, data):
 
 def benchmark_all_datasets():
     """Benchmark all sorting algorithms on all datasets."""
-    print("\n" + "="*70)
-    print("BENCHMARKING SORTING ALGORITHMS")
-    print("="*70 + "\n")
+    print("\n - starter_code.py:361" + "="*70)
+    print("BENCHMARKING SORTING ALGORITHMS - starter_code.py:362")
+    print("= - starter_code.py:363"*70 + "\n")
     
     datasets = {
         "orders.json": ("Order Processing Queue", 50000, 5000),
@@ -248,8 +377,8 @@ def benchmark_all_datasets():
     }
     
     for filename, (description, full_size, sample_size) in datasets.items():
-        print(f"Dataset: {description} ({sample_size:,} element sample)")
-        print("-" * 70)
+        print(f"Dataset: {description} ({sample_size:,} element sample) - starter_code.py:380")
+        print("" * 70)
         
         data = load_dataset(filename)
         # Use first sample_size elements for fair comparison
@@ -258,37 +387,42 @@ def benchmark_all_datasets():
         for algo_name, algo_func in algorithms.items():
             try:
                 exec_time, memory = benchmark_algorithm(algo_func, data_sample)
-                print(f"  {algo_name:20s}: {exec_time:8.2f} ms | {memory:8.2f} KB")
+                print(f"{algo_name:20s}: {exec_time:8.2f} ms | {memory:8.2f} KB - starter_code.py:390")
             except Exception as e:
-                print(f"  {algo_name:20s}: ERROR - {str(e)}")
+                print(f"{algo_name:20s}: ERROR  {str(e)} - starter_code.py:392")
         
         print()
 
 
 def analyze_stability():
     """Test and display which algorithms are stable."""
-    print("="*70)
-    print("STABILITY ANALYSIS")
-    print("="*70 + "\n")
+    print("= - starter_code.py:399"*70)
+    print("STABILITY ANALYSIS - starter_code.py:400")
+    print("= - starter_code.py:401"*70 + "\n")
     
-    print("Testing which algorithms preserve order of equal elements...\n")
+    print("Testing which algorithms preserve order of equal elements...\n - starter_code.py:403")
     
     results = demonstrate_stability()
     
     for algo_name, stability in results.items():
-        print(f"  {algo_name:20s}: {stability}")
+        print(f"{algo_name:20s}: {stability} - starter_code.py:408")
     
     print()
 
 
 if __name__ == "__main__":
-    print("SORTING ASSIGNMENT - STARTER CODE")
-    print("Implement the sorting functions above, then run tests.\n")
+    print("SORTING ASSIGNMENT  STARTER CODE - starter_code.py:414")
+    print("Implement the sorting functions above, then run tests.\n - starter_code.py:415")
     
     # Uncomment these as you complete each part:
     
     # test_sorting_correctness()
-    # benchmark_all_datasets()
-    # analyze_stability()
+    test_sorting_correctness()
     
-    print("\n⚠ Uncomment the test functions in the main block to run benchmarks!")
+    # benchmark_all_datasets()
+    benchmark_all_datasets()
+    
+    # analyze_stability()
+    analyze_stability()
+    
+    print("\n⚠ Uncomment the test functions in the main block to run benchmarks! - starter_code.py:428")
